@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paying More for Similar Drugs</title>
+<meta name="claude:search" content="An interactive multi-page report, with links to its code repository and public datasets, on Medicare Part D prescription costs in 2024. Visitors take a guided tour, click and compare states on a tile map of spending above expected cost, and drag a slider to see how much excess a targeted review would reach. Clean white audit-report styling with a yellow key-figure panel, blue charts and gentle count-up and draw-in animations.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a payer's audit report — finding first, exact figures, calm prose.
+   IDEA: the audit binder with tabbed sections and a presenter's guided walkthrough.
+   PICTURE: the state tile map, every state one square, shaded by excess spending.
+   COLOUR and TYPE: white, ink, one warm yellow slab, a single blue ramp for data; Manrope.
+   LAYOUT: tabbed pages under a slim header; each page one finding with its exhibit. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa5af);--line:light-dark(#e3e7eb,#262d34);--soft:light-dark(#f4f6f8,#171d22);--yel:#ffd84a;--gold:light-dark(#b88a00,#e0b53a);--b1:light-dark(#e8effa,#1b2633);--b5:light-dark(#1f5fa8,#6ea2e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(26px,3.2vw,38px);font-weight:800}h3{font-size:18px;font-weight:700}
+p{max-width:68ch}.mute{color:var(--mute)}.wrap{max-width:1240px;margin:0 auto}.kicker{font-size:14px;font-weight:600;color:var(--mute)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+a{color:var(--b5)}button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--b5);outline-offset:2px}
+.btn{font-weight:700;font-size:14px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{font-weight:600;font-size:14px;padding:0 14px;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;padding:10px max(5vw,16px)}
+.brand{font-size:14px}@media(max-width:1380px){.bsub{display:none}}@media(max-width:1180px){.ghl{display:none}}.brand b{font-weight:800}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px;padding:12px 12px;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--b5)}
+.page{display:none}.page.on{display:block;animation:pg .4s ease both}
+@keyframes pg{from{opacity:0;transform:translateY(10px)}}
+</style>
+<header class="top"><div class="wrap">
+<div class="brand"><b>Paying More for Similar Drugs</b><span class="bsub"> · Team 6, QST843</span></div>
+<nav class="tabs" aria-label="Pages"><a href="#overview">Overview</a><a href="#map">States</a><a href="#review">Who to review</a><a href="#findings">Findings</a><a href="#method">Method</a><a href="#charts">All charts</a></nav>
+<div style="display:flex;gap:8px;align-items:center"><a class="btn" href="https://github.com/annaweii/qst843-fall26-team06" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none" aria-label="GitHub repository"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span class="ghl">GitHub</span></a><button class="btn pri" id="tourBtn">▶ Take the tour</button></div>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;margin-top:10px}
+.slab{background:var(--yel);color:#101418;padding:clamp(20px,3vw,32px);border-radius:4px}
+.slab .big{font-size:clamp(44px,6vw,72px);font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slab p{margin:10px 0 0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(24px,3vw,40px);border-top:2px solid var(--ink)}
+.stats div{padding:14px 16px 0 0}.stats strong{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.stats div>span{font-size:14px;color:var(--mute)}
+.next{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="page band" id="p-overview" data-page="overview"><div class="wrap">
+<div class="hero">
+<div><div class="kicker">Medicare Part D prescribers, 2024 · 85M rows of public CMS and HRSA data</div>
+<h1>Medicare Part D pays billions more than expected, and a small group of prescribers drives most of it</h1>
+<p class="mute">We compared 1.09 million prescribers with peers in the same specialty and state, adjusting for patient mix and prescribing volume, and flagged the top 10% in each peer group as high-cost.</p></div>
+<div class="slab"><div style="font-weight:700;font-size:15px">Estimated annual savings</div>
+<div class="big">$<span data-n="34">34</span>–<span data-n="55">55</span>B</div>
+<p>if high-cost prescribers came down to their peers' level. Gross CMS costs, before manufacturer rebates.</p></div>
+</div>
+<div class="stats">
+<div><strong>$<span data-n="280.7" data-d="1">280.7</span>B</strong><span>Part D spending by the prescribers we studied</span></div>
+<div><strong><span data-n="108554" data-c="1">108,554</span></strong><span>prescribers flagged as high-cost (9.9%)</span></div>
+<div><strong><span data-n="15">15</span>% → <span data-n="88">88</span>%</strong><span>brand-name drugs: share of claims vs. share of spending</span></div>
+<div><strong><span data-n="60">60</span>%</strong><span>of excess spending sits with the top 10% of flagged prescribers</span></div>
+</div>
+<div class="next"><a class="btn pri" href="#map" style="display:inline-flex;align-items:center;text-decoration:none">Explore the states →</a><button class="btn" data-tour>▶ Take the 1-minute tour</button></div>
+</div></section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.search{display:flex;gap:6px}.search input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:200px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+.mapwrap{position:relative}
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.tile{aspect-ratio:1;border:0;border-radius:4px;cursor:pointer;font:700 clamp(10px,1.2vw,14px) Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;transition:transform .12s,background-color .4s}
+.tile small{font-weight:600;font-size:clamp(8px,.85vw,11px);opacity:.9}
+.tile:hover{transform:scale(1.07);z-index:2}.tile.a{outline:3px solid var(--ink);outline-offset:1px}.tile.b{outline:3px dashed var(--gold);outline-offset:1px}
+.tiles.intro .tile{animation:pop .5s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:var(--d)}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5}.tip.on{opacity:1}
+.legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:12px}.legend i{flex:1;max-width:220px;height:10px;border-radius:2px;background:linear-gradient(90deg,#e8effa,#1f5fa8,#0b2b52)}
+.cards{display:grid;gap:14px}.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--soft);border-radius:6px;padding:clamp(16px,2.2vw,24px);animation:pg .3s ease both}
+.card .st{font-size:26px;font-weight:800;line-height:1.1}.card dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:14px 0}.card dt{color:var(--mute);font-size:14px}.card dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px;margin-top:10px}.bar{grid-column:1/-1;height:8px;background:var(--b1);border-radius:2px}.bar i{display:block;height:100%;background:var(--b5);border-radius:2px;animation:grow .7s ease both}
+.cards.two .card dl{grid-template-columns:1fr;gap:0}.cards.two .card dd{text-align:left;margin-bottom:8px}
+.cmp{font-size:15px;background:var(--yel);color:#101418;padding:12px 14px;border-radius:4px;margin:0}
+.cmpsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.cmpsel select{min-height:44px;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+@media(max-width:900px){.mapgrid{grid-template-columns:1fr}}@media(max-width:520px){.tile small{display:none}.cards.two{grid-template-columns:1fr}.search input{width:150px}}
+</style>
+<section class="page band" id="p-map" data-page="map"><div class="wrap">
+<h2>Every state has high-cost prescribers; the biggest states carry the most dollars</h2>
+<p class="mute">Hover for a quick read, click a state for detail, or compare two side by side. Switch to “% of state spending” to compare states regardless of size.</p>
+<div class="tools">
+<div class="seg" role="group" aria-label="Map measure"><button id="mDol" aria-pressed="true">Excess $</button><button id="mPct" aria-pressed="false">% of state spending</button></div>
+<button class="btn" id="cmpBtn" aria-pressed="false">Compare two states</button>
+<form class="search" id="searchF"><label for="q" class="mute" style="position:absolute;left:-9999px">Find a state</label><input id="q" list="names" placeholder="Find a state…" autocomplete="off"><datalist id="names"></datalist><button class="btn">Go</button></form>
+<span id="qMsg" class="mute" style="font-size:14px" aria-live="polite"></span>
+</div>
+<div class="mapgrid">
+<div class="mapwrap" id="mapwrap"><div class="tiles" id="tiles"></div><div class="tip" id="tip"></div>
+<div class="legend"><span id="lo"></span><i></i><span id="hi"></span></div></div>
+<div id="detail" aria-live="polite"></div>
+</div>
+<div class="figs" data-figs="map"></div>
+</div></section>
+
+<style>
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,48px);align-items:center;margin-top:20px}
+.out .n{font-size:clamp(40px,5vw,62px);font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.per{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.per b{display:block;font-size:24px;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--b5);margin:14px 0 2px}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mute);margin:0 10px}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.draw{stroke-dasharray:1;animation:dash 1.4s ease both}@keyframes dash{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}.key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+@media(max-width:860px){.rv{grid-template-columns:1fr}}
+</style>
+<section class="page band" id="p-review" data-page="review"><div class="wrap">
+<h2>Reviewing a small share of flagged prescribers reaches most of the excess</h2>
+<p class="mute">Flagged prescribers are ranked by how much they spent above expected. Drag to choose how deep a review program goes.</p>
+<div class="seg" role="group" aria-label="Estimate" style="margin-top:14px"><button data-est="both" aria-pressed="true">Both estimates</button><button data-est="up" aria-pressed="false">Upper</button><button data-est="cons" aria-pressed="false">Conservative</button></div>
+<div class="rv">
+<div class="out">
+<div class="kicker">Review the top <span id="pTxt">10%</span> of flagged prescribers</div>
+<div class="n" id="nTxt"></div>
+<p id="sTxt" style="margin:10px 0 0"></p>
+<label for="slider" class="mute" style="font-size:14px;display:block;margin-top:12px">Share of flagged prescribers reviewed</label>
+<input type="range" id="slider" min="0" max="14" step="1" value="3">
+<div class="ticks"><span style="left:0">1%</span><span style="left:21.4%">10%</span><span style="left:64.3%">50%</span><span style="left:100%">100%</span></div>
+<div class="per"><b id="perTxt"></b><span class="mute" style="font-size:14px">average spending above expected, per reviewed prescriber</span></div>
+</div>
+<div><div class="fig"><svg id="curve" role="img" aria-label="Cumulative excess spending reached by share of flagged prescribers reviewed"></svg></div>
+<div class="key"><span id="kUp"><i style="background:var(--b5)"></i>Upper estimate (down to expected cost)</span><span id="kCons"><i style="background:var(--gold)"></i>Conservative (down to peer top-10% cutoff)</span></div></div>
+</div>
+<div class="figs" data-figs="review"></div>
+</div></section>
+
+<style>
+.figs{display:grid;gap:clamp(28px,4vw,48px);margin-top:26px}
+.fx{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start;margin:0;padding-top:18px;border-top:2px solid var(--ink)}
+.fx .im{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;cursor:zoom-in;display:block;width:100%;transition:box-shadow .2s,transform .2s}
+.fx .im:hover{box-shadow:0 8px 28px rgba(0,0,0,.12);transform:translateY(-2px)}
+.fx img{display:block;width:100%;height:auto}
+.fx figcaption h3{margin:6px 0 8px;font-size:clamp(18px,1.8vw,21px)}.fx figcaption p{margin:0;font-size:15px;color:var(--mute)}
+.fx .tag{font-size:13px;font-weight:700;color:var(--b5)}
+.figs.in .fx{animation:pg .5s ease both}
+@media(max-width:860px){.fx{grid-template-columns:1fr}}
+</style>
+<section class="page band" id="p-findings" data-page="findings"><div class="wrap">
+<h2>Our six research questions, answered with the team's charts</h2>
+<p class="mute">Each chart comes straight from the team's PySpark notebook. Click any chart to enlarge it.</p>
+<div class="figs" data-figs="findings"></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.steps div{background:var(--soft);border-radius:6px;padding:16px}.steps b{display:block;margin-bottom:4px}.steps span{font-size:14px;color:var(--mute)}
+.page.on .steps div{animation:pg .5s ease both}.steps div:nth-child(2){animation-delay:.1s!important}.steps div:nth-child(3){animation-delay:.2s!important}.steps div:nth-child(4){animation-delay:.3s!important}
+.lim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-top:22px;padding:0;list-style:none}.lim li{font-size:15px;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.lim{grid-template-columns:1fr}}@media(max-width:480px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="page band" id="p-method" data-page="method"><div class="wrap">
+<h2>How we built it</h2>
+<div class="steps">
+<div><b>1 · Data</b><span>Five public CMS and HRSA datasets for 2022–2024, about 85M rows and 14.8 GB, cleaned and joined in PySpark on Google Cloud Dataproc.</span></div>
+<div><b>2 · Expected cost</b><span>A Ridge regression model predicts each prescriber's cost per claim from specialty, state, patient mix and volume.</span></div>
+<div><b>3 · Flags</b><span>The top 10% of each specialty–state peer group (by actual ÷ expected cost) are flagged. A simple peer average flags the same prescribers 88% of the time.</span></div>
+<div><b>4 · Explain and size</b><span>Classification, clustering and segment rankings test what drives the flags and estimate where savings are largest.</span></div>
+</div>
+<h3 style="margin-top:36px">How we checked the model</h3>
+<div class="figs" data-figs="method"></div>
+<h3 style="margin-top:36px">Read these numbers with care</h3>
+<ul class="lim">
+<li>CMS costs are gross, before manufacturer rebates, so net savings would be smaller.</li>
+<li>Some high costs reflect sicker patients or specialty drugs, not waste.</li>
+<li>Small counts are suppressed by CMS, so some prescribers and fields are missing.</li>
+<li>Shortage (HPSA) data is a 2026 snapshot compared with 2024 prescribing.</li>
+<li>Results show associations, not causes.</li>
+<li>Savings assume prescription volume stays the same.</li>
+<li>The per-prescriber average on the review page is a simple division, not a forecast of what a review would recover.</li>
+</ul>
+<style>
+.code{scroll-margin-top:96px;margin-top:40px;padding-top:26px;border-top:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,48px)}
+.ghbtn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;margin-top:16px}
+.code ul{margin:12px 0 0;padding-left:20px;font-size:15px}.code li{margin:4px 0}
+.ds{display:grid;gap:10px;margin:0;padding:0;list-style:none}.ds li{background:var(--soft);border-radius:6px;padding:12px 14px;font-size:14px;color:var(--mute)}.ds a{font-weight:700;font-size:15px}
+@media(max-width:820px){.code{grid-template-columns:1fr}}
+</style>
+<div class="code" id="code">
+<div><h2>Code &amp; data</h2>
+<p class="mute">Everything on this site comes from one PySpark notebook, published in the team's public GitHub repository (MIT license).</p>
+<a class="btn pri ghbtn" href="https://github.com/annaweii/qst843-fall26-team06"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View the repo on GitHub</a>
+<ul><li><b>QST6-Paying-More-for-Similar-Drugs.ipynb</b>: the full analysis, from raw CMS files to all 15 charts</li><li><b>README.md</b>: project overview</li></ul>
+<h3 style="margin-top:22px">To reproduce</h3>
+<ul><li>Run the notebook with PySpark on a Google Cloud Dataproc cluster (we used a single n2-highmem-4 node).</li><li>Download the five public datasets on the right into Cloud Storage and point the notebook's paths at them.</li><li>Run top to bottom; the foundation table is saved to Cloud Storage in Section 8.6 and reused after that.</li></ul></div>
+<div><h3>Public datasets (2022–2024)</h3>
+<ul class="ds" style="margin-top:12px">
+<li><a href="https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-provider-and-drug">Part D Prescribers by Provider and Drug</a> · CMS<br>Claims, fills and cost for each prescriber and drug.</li>
+<li><a href="https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-provider">Part D Prescribers by Provider</a> · CMS<br>Specialty, location, rural/urban status and patient mix for each prescriber.</li>
+<li><a href="https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-d-spending-by-drug">Part D Spending by Drug</a> · CMS<br>National brand and generic drug spending.</li>
+<li><a href="https://data.hrsa.gov/data/download">Health Professional Shortage Areas</a> · HRSA<br>Shortage designations and scores (2026 snapshot).</li>
+<li><a href="https://www.huduser.gov/portal/datasets/usps_crosswalk.html">USPS ZIP–County Crosswalk</a> · HUD<br>Links prescriber ZIP codes to counties for the shortage join.</li>
+</ul></div>
+</div>
+</div></section>
+
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:24px}
+.gal button{all:unset;cursor:zoom-in;display:grid;gap:8px;align-content:start}
+.gal .th{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.gal button:hover .th,.gal button:focus-visible .th{box-shadow:0 8px 28px rgba(0,0,0,.14);transform:translateY(-3px)}
+.gal button:focus-visible{outline:3px solid var(--b5);outline-offset:4px;border-radius:6px}
+.gal img{max-width:100%;max-height:100%;object-fit:contain}
+.gal .tag{font-size:13px;font-weight:700;color:var(--b5)}.gal b{font-size:15px;line-height:1.3}
+.page.on .gal button{animation:pg .45s ease both;animation-delay:var(--d)}
+.lb{position:fixed;inset:0;z-index:40;background:rgba(10,13,18,.96);display:none;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:16px max(3vw,12px)}
+.lb.on{display:grid;animation:pg .25s ease both}
+.lb .lbbar{display:flex;justify-content:space-between;gap:8px;color:#fff;align-items:center}
+.lb .lbbar span{font-size:14px;opacity:.8}
+.lb button{min-height:44px;min-width:44px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:700;cursor:pointer;padding:0 14px}
+.lb .stage{display:flex;align-items:center;justify-content:center;min-height:0}
+.lb .stage img{max-width:100%;max-height:100%;background:#fff;border-radius:6px;padding:8px;object-fit:contain}
+.lb .cap{color:#fff;max-width:900px;margin:0 auto;text-align:center}.lb .cap h3{font-size:18px;margin-bottom:4px}.lb .cap p{margin:0 auto;font-size:15px;opacity:.85}
+</style>
+<section class="page band" id="p-charts" data-page="charts"><div class="wrap">
+<h2>All 15 notebook charts, in notebook order</h2>
+<p class="mute">From the team's final PySpark notebook (Dec 8). Click a chart to enlarge it, then use the arrow keys to page through. The code behind every chart is in the <a href="https://github.com/annaweii/qst843-fall26-team06">GitHub repo</a>.</p>
+<div class="gal" id="gal"></div>
+</div></section>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Chart viewer">
+<div class="lbbar"><span id="lbN"></span><div style="display:flex;gap:6px"><button id="lbP" aria-label="Previous chart">←</button><button id="lbX" aria-label="Next chart">→</button><button id="lbC" aria-label="Close">✕ Close</button></div></div>
+<div class="stage"><img id="lbI" alt=""></div>
+<div class="cap"><h3 id="lbT"></h3><p id="lbD"></p></div>
+</div>
+
+<style>
+footer{padding:28px max(5vw,16px) 40px;border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}footer .wrap{display:grid;gap:8px}
+.tour{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);width:min(720px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;z-index:30;box-shadow:0 12px 40px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.tour.on{transform:translate(-50%,0)}
+.tour .tt{font-size:16px;font-weight:600}.tour .tc{font-size:12px;opacity:.7;display:block;margin-bottom:2px}
+.tour .bt{display:flex;gap:6px}.tour button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);background:transparent;color:var(--bg);font-weight:700;cursor:pointer}.tour button.go{background:var(--yel);color:#101418;border-color:var(--yel)}
+.tour .pg{grid-column:1/-1;height:3px;background:color-mix(in srgb,var(--bg) 20%,transparent);border-radius:2px;overflow:hidden}.tour .pg i{display:block;height:100%;background:var(--yel);transition:width .3s}
+@media(max-width:560px){.tour{grid-template-columns:1fr}#tourBtn,.top .btn{min-height:36px;font-size:13px}.ghl{display:none}}
+</style>
+<footer><div class="wrap">
+<div><b style="color:var(--ink)">Team 6</b> · QST843 Big Data for Business Analytics · Boston University</div>
+<div>Code: <a href="https://github.com/annaweii/qst843-fall26-team06">github.com/annaweii/qst843-fall26-team06</a> · Data: CMS Part D Prescribers and Spending by Drug (2022–2024), HRSA shortage areas, HUD ZIP crosswalk · <a href="#code" data-to="code">Details</a></div>
+<div>Page built with help from Claude (Anthropic). Every figure comes from the team's PySpark notebook.</div>
+</div></footer>
+<div class="tour" id="tour" role="dialog" aria-label="Guided tour" aria-hidden="true">
+<div><span class="tc" id="tCount"></span><div class="tt" id="tText"></div></div>
+<div class="bt"><button id="tBack">Back</button><button class="go" id="tNext">Next</button><button id="tExit" aria-label="Exit tour">✕</button></div>
+<div class="pg"><i id="tBar"></i></div>
+</div>
+
+<script>
+{
+const S={AK:[1990,193,53.6,37,273.1,[["Physician Assistant",37,21.8],["Nurse Practitioner",48,17.1],["Internal Medicine",10,5.4]]],AL:[14758,1457,773.7,428.9,5233.8,[["Nurse Practitioner",430,306.8],["Internal Medicine",145,92.5],["Physician Assistant",67,41.8]]],AR:[9553,939,366.6,226.6,2523,[["Nurse Practitioner",283,155.6],["Internal Medicine",68,52.4],["Physician Assistant",47,35.8]]],AZ:[23533,2334,1116.2,692.8,5244.4,[["Nurse Practitioner",574,425.5],["Physician Assistant",277,155.4],["Internal Medicine",213,95.4]]],CA:[108213,10790,5668.4,3766.1,27153.5,[["Internal Medicine",1401,1236.9],["Nurse Practitioner",1445,1176],["Physician Assistant",1014,656.7]]],CO:[18413,1820,786,468.5,3584.9,[["Nurse Practitioner",361,181.1],["Physician Assistant",313,172.4],["Internal Medicine",144,81.2]]],CT:[15127,1494,844.3,526.8,4029.6,[["Nurse Practitioner",298,248.9],["Physician Assistant",202,135.7],["Internal Medicine",186,93.8]]],DC:[3307,317,161.7,90.9,606.5,[["Internal Medicine",55,45.9],["Nurse Practitioner",52,37.3],["Physician Assistant",26,10.4]]],DE:[3152,307,142.2,76.4,699.4,[["Nurse Practitioner",84,61.3],["Physician Assistant",41,27.5],["Internal Medicine",41,17.6]]],FL:[76978,7671,4071.7,2499.3,21348,[["Nurse Practitioner",1831,1309.2],["Internal Medicine",804,488.6],["Physician Assistant",692,458]]],GA:[30173,2996,1739.4,1040.9,8952.5,[["Nurse Practitioner",701,486.4],["Internal Medicine",313,250.5],["Physician Assistant",302,242.8]]],HI:[3333,323,125.1,63,732.3,[["Nurse Practitioner",53,34.8],["Internal Medicine",54,25.1],["Physician Assistant",24,17.3]]],IA:[10573,1042,421.4,260.7,2335.3,[["Nurse Practitioner",277,190.4],["Physician Assistant",116,57.4],["Internal Medicine",59,28.3]]],ID:[5851,574,236.9,129.5,1043.4,[["Nurse Practitioner",135,83.7],["Physician Assistant",115,65.1],["Family Practice",90,16.7]]],IL:[40821,4061,1702.4,1037,9508.6,[["Nurse Practitioner",840,507.3],["Internal Medicine",517,218.1],["Physician Assistant",337,158.5]]],IN:[21833,2157,1196,715.4,6390.4,[["Nurse Practitioner",634,511.6],["Internal Medicine",165,92.4],["Physician Assistant",169,89.5]]],KS:[9256,911,412.2,234.5,2141.2,[["Nurse Practitioner",261,137.5],["Physician Assistant",101,52.2],["Pulmonary Disease",7,37.3]]],KY:[16000,1585,937.6,551.5,4858.5,[["Nurse Practitioner",578,401.6],["Physician Assistant",119,92.8],["Internal Medicine",122,74.7]]],LA:[16611,1641,845.9,496.8,4709.5,[["Nurse Practitioner",408,313.4],["Internal Medicine",151,144.1],["Physician Assistant",109,74.8]]],MA:[30534,3031,1908.5,1318.7,7531.8,[["Nurse Practitioner",653,696.7],["Internal Medicine",437,248.7],["Physician Assistant",325,246.7]]],MD:[20278,2004,918.8,583.8,4429.1,[["Nurse Practitioner",466,255.7],["Internal Medicine",257,153.9],["Physician Assistant",213,102.4]]],ME:[5671,555,261.8,169.6,1279.3,[["Nurse Practitioner",148,120.8],["Physician Assistant",84,41],["Internal Medicine",45,36.4]]],MI:[37389,3713,1804.6,1128.5,9707.4,[["Nurse Practitioner",638,466.8],["Physician Assistant",467,351.5],["Internal Medicine",419,241.5]]],MN:[20340,2010,905.7,596.5,4224.6,[["Nurse Practitioner",409,243.8],["Physician Assistant",295,137.8],["Internal Medicine",202,106.8]]],MO:[20755,2049,948.7,552.4,5869.2,[["Nurse Practitioner",524,310.1],["Internal Medicine",202,117.5],["Pulmonary Disease",19,76.7]]],MS:[8852,873,543.8,327.2,2531.1,[["Nurse Practitioner",370,329.3],["Internal Medicine",73,41.2],["Physician Assistant",26,25.3]]],MT:[3570,347,130.9,81.5,546.2,[["Nurse Practitioner",83,59.5],["Physician Assistant",67,35.5],["Internal Medicine",23,13.5]]],NC:[36781,3653,2037.4,1216.7,10146.1,[["Nurse Practitioner",772,484.1],["Physician Assistant",636,448.3],["Internal Medicine",287,185.7]]],ND:[2442,238,77.6,45.5,387.4,[["Nurse Practitioner",87,47.4],["Physician Assistant",34,19.8],["Internal Medicine",15,3.3]]],NE:[6492,636,202.9,112.2,1310.4,[["Nurse Practitioner",157,70.1],["Physician Assistant",109,49.6],["Internal Medicine",46,13.4]]],NH:[5373,528,266.4,176.1,1072.6,[["Nurse Practitioner",148,97.1],["Physician Assistant",82,49.4],["Internal Medicine",49,26]]],NJ:[28232,2801,1358.4,814.5,7894.3,[["Nurse Practitioner",532,389.3],["Internal Medicine",378,179.3],["Neurology",41,123]]],NM:[6195,609,223.6,151.5,1101.9,[["Nurse Practitioner",160,78.6],["Physician Assistant",64,45.7],["Internal Medicine",50,41.8]]],NV:[8079,791,395.2,230.6,1882.5,[["Nurse Practitioner",208,117.2],["Internal Medicine",90,65.5],["Physician Assistant",90,53.3]]],NY:[79328,7906,4903.2,3275.9,22743.5,[["Nurse Practitioner",1376,1746],["Physician Assistant",1023,941.5],["Internal Medicine",913,586.8]]],OH:[44096,4380,2086.9,1251.3,11218.9,[["Nurse Practitioner",1142,690.8],["Physician Assistant",357,207.7],["Internal Medicine",396,177.6]]],OK:[11393,1124,528.4,308.3,3161.8,[["Nurse Practitioner",252,138.1],["Physician Assistant",129,89.9],["Internal Medicine",78,54.8]]],OR:[15114,1496,570.6,360.7,2934.4,[["Nurse Practitioner",248,116.4],["Physician Assistant",206,112.6],["Internal Medicine",144,99]]],PA:[51733,5145,2868.4,1773.7,13881.4,[["Nurse Practitioner",881,714.3],["Physician Assistant",734,490.4],["Internal Medicine",532,352.5]]],PR:[8542,839,455.5,299.5,3004.2,[["Internal Medicine",101,141.9],["General Practice",283,80.7],["Pulmonary Disease",10,48.8]]],RI:[4424,429,146.2,95.3,821.7,[["Nurse Practitioner",96,45.5],["Internal Medicine",77,32.7],["Physician Assistant",52,22.1]]],SC:[17940,1774,1007.3,612.9,5018.4,[["Nurse Practitioner",396,357.3],["Physician Assistant",178,206.3],["Internal Medicine",150,97.7]]],SD:[2960,291,141.2,89.2,496.2,[["Nurse Practitioner",94,93.8],["Physician Assistant",49,24.5],["Family Practice",42,8.5]]],TN:[24033,2382,1383.6,821.5,6972.2,[["Nurse Practitioner",810,550.9],["Physician Assistant",221,140.4],["Internal Medicine",208,106.6]]],TX:[73925,7364,3614.1,2274.2,19951.8,[["Nurse Practitioner",1687,919],["Physician Assistant",635,491.1],["Internal Medicine",701,452.8]]],UT:[8352,820,359.4,206,1522.2,[["Nurse Practitioner",193,114],["Physician Assistant",142,80.9],["Internal Medicine",52,29.2]]],VA:[26179,2595,1096.8,655.9,5966.7,[["Nurse Practitioner",594,374.2],["Physician Assistant",299,141.9],["Internal Medicine",243,110.3]]],VT:[1919,186,78.1,59.1,339.7,[["Nurse Practitioner",50,36.8],["Physician Assistant",27,13.7],["Internal Medicine",20,13.3]]],WA:[25444,2522,935.6,619.5,4678.8,[["Nurse Practitioner",454,260],["Physician Assistant",295,141],["Pharmacist",202,99.7]]],WI:[20483,2028,958.9,608.5,4760.2,[["Nurse Practitioner",458,376.2],["Physician Assistant",268,202.6],["Internal Medicine",152,69.6]]],WV:[6823,671,296.8,170,1772.4,[["Nurse Practitioner",179,113.6],["Physician Assistant",82,51.9],["Internal Medicine",58,45]]],WY:[1568,152,26.8,18.8,192.8,[["Nurse Practitioner",43,14.1],["Physician Assistant",23,4.9],["Internal Medicine",9,4.8]]]};
+const NAMES={AK:"Alaska",AL:"Alabama",AR:"Arkansas",AZ:"Arizona",CA:"California",CO:"Colorado",CT:"Connecticut",DC:"District of Columbia",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",IA:"Iowa",ID:"Idaho",IL:"Illinois",IN:"Indiana",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",MA:"Massachusetts",MD:"Maryland",ME:"Maine",MI:"Michigan",MN:"Minnesota",MO:"Missouri",MS:"Mississippi",MT:"Montana",NC:"North Carolina",ND:"North Dakota",NE:"Nebraska",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NV:"Nevada",NY:"New York",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",PR:"Puerto Rico",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VA:"Virginia",VT:"Vermont",WA:"Washington",WI:"Wisconsin",WV:"West Virginia",WY:"Wyoming"};
+const POS={AK:[0,0],ME:[11,0],WI:[6,1],VT:[10,1],NH:[11,1],WA:[1,2],ID:[2,2],MT:[3,2],ND:[4,2],MN:[5,2],IL:[6,2],MI:[7,2],NY:[9,2],MA:[10,2],OR:[1,3],NV:[2,3],WY:[3,3],SD:[4,3],IA:[5,3],IN:[6,3],OH:[7,3],PA:[8,3],NJ:[9,3],CT:[10,3],RI:[11,3],CA:[1,4],UT:[2,4],CO:[3,4],NE:[4,4],MO:[5,4],KY:[6,4],WV:[7,4],VA:[8,4],MD:[9,4],DE:[10,4],AZ:[2,5],NM:[3,5],KS:[4,5],AR:[5,5],TN:[6,5],NC:[7,5],SC:[8,5],DC:[9,5],OK:[4,6],LA:[5,6],MS:[6,6],AL:[7,6],GA:[8,6],HI:[0,7],TX:[4,7],FL:[9,7],PR:[11,7]};
+const CURVE=[[1,9.39,7.74],[2,14.27,11.47],[5,23.73,18.18],[10,33.12,24.02],[15,39.13,27.36],[20,43.36,29.53],[25,46.44,31.01],[30,48.73,32.03],[40,51.74,33.26],[50,53.39,33.86],[60,54.27,34.14],[70,54.72,34.27],[80,54.94,34.33],[90,55.03,34.35],[100,55.04,34.35]];
+
+const FLAGGED=108554, UP=55.04, PAGES=['overview','map','review','findings','method','charts'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const money=m=>m>=1000?`$${(m/1000).toFixed(1)}B`:`$${Math.round(m)}M`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS=Object.keys(S), RANK=KEYS.slice().sort((a,b)=>S[b][2]-S[a][2]);
+
+// ---------- count-up ----------
+let counted=false;
+function countUp(){
+  if(counted)return; counted=true;
+  document.querySelectorAll('[data-n]').forEach(el=>{
+    const to=+el.dataset.n, d=+(el.dataset.d||0), c=el.dataset.c, fmt=v=>c?Math.round(v).toLocaleString():v.toFixed(d);
+    if(RM){el.textContent=fmt(to);return}
+    const t0=performance.now(), dur=1300;
+    const step=t=>{const p=Math.min(1,(t-t0)/dur), e=1-(1-p)**3; el.textContent=fmt(to*e); if(p<1)requestAnimationFrame(step)};
+    el.textContent=fmt(0); requestAnimationFrame(step);
+  });
+}
+
+// ---------- map ----------
+let mode='dol', A='NY', B='CA', cmp=false, intro=true;
+const val=k=>mode==='dol'?S[k][2]:S[k][2]/S[k][4]*100;
+const ramp=t=>{const a=[[232,239,250],[31,95,168],[11,43,82]];const s=t<.5?0:1,u=t<.5?t*2:(t-.5)*2;return `rgb(${a[s].map((v,i)=>Math.round(v+(a[s+1][i]-v)*u))})`};
+const lab=k=>mode==='dol'?money(S[k][2]):val(k).toFixed(1)+'%';
+const tilesEl=$('tiles');
+function drawTiles(){
+  const vs=KEYS.map(val), lo=Math.min(...vs), hi=Math.max(...vs);
+  const sc=v=>mode==='dol'?Math.sqrt((v-lo)/(hi-lo)):(v-lo)/(hi-lo);
+  const asc=KEYS.slice().sort((a,b)=>val(a)-val(b));
+  tilesEl.classList.toggle('intro',intro&&!RM);
+  tilesEl.innerHTML=Object.keys(POS).map(k=>{const t=sc(val(k)), cls=(k===A?' a':'')+(cmp&&k===B?' b':'');
+    return `<button class="tile${cls}" style="grid-column:${POS[k][0]+1};grid-row:${POS[k][1]+1};background:${ramp(t)};color:${t>.42?'#fff':'#101418'};--d:${(asc.indexOf(k)*28)}ms" data-k="${k}" aria-pressed="${k===A||(cmp&&k===B)}" aria-label="${esc(NAMES[k])}: ${lab(k)}">${k}<small>${lab(k)}</small></button>`}).join('');
+  $('lo').textContent=mode==='dol'?money(lo):lo.toFixed(1)+'%'; $('hi').textContent=mode==='dol'?money(hi):hi.toFixed(1)+'%';
+  if(intro){intro=false;}
+}
+function card(k,showTop=true){
+  const d=S[k], max=d[5][0]?d[5][0][2]:1;
+  return `<div class="card"><div class="kicker">#${RANK.indexOf(k)+1} of 52 by excess spending</div><div class="st">${esc(NAMES[k])}</div>
+  <dl><dt>Spending above expected</dt><dd>${money(d[2])}</dd><dt>Conservative estimate</dt><dd>${money(d[3])}</dd><dt>Share of state's Part D spending</dt><dd>${(d[2]/d[4]*100).toFixed(1)}%</dd><dt>High-cost prescribers</dt><dd>${d[1].toLocaleString()} of ${d[0].toLocaleString()}</dd></dl>`+
+  (showTop?`<h3 style="font-size:15px">Top groups by excess</h3>`+d[5].map(r=>`<div class="row"><span>${esc(r[0])} · ${r[1].toLocaleString()}</span><b>${money(r[2])}</b><div class="bar"><i style="width:${(r[2]/max*100).toFixed(0)}%"></i></div></div>`).join(''):'')+`</div>`;
+}
+const opts=sel=>RANK.slice().sort((a,b)=>NAMES[a].localeCompare(NAMES[b])).map(k=>`<option value="${k}"${k===sel?' selected':''}>${esc(NAMES[k])}</option>`).join('');
+function drawDetail(){
+  if(!cmp){$('detail').innerHTML=card(A);return}
+  const a=S[A], b=S[B], pp=(x,y)=>{const r=(x/y-1)*100;return `${Math.abs(r).toFixed(0)}% ${r<0?'fewer':'more'}`}, pe=(x,y)=>{const r=(x/y-1)*100;return Math.abs(r)<5?'about the same':`${Math.abs(r).toFixed(0)}% ${r<0?'less':'more'}`};
+  $('detail').innerHTML=`<div class="cards"><div class="cmpsel"><select id="sA" aria-label="First state">${opts(A)}</select><span>vs.</span><select id="sB" aria-label="Second state">${opts(B)}</select></div>
+  <p class="cmp"><b>${esc(NAMES[A])}</b> has ${pp(a[0],b[0])} prescribers than ${esc(NAMES[B])} and ${pe(a[2],b[2])} excess spending (${money(a[2])} vs. ${money(b[2])}).</p>
+  <div class="cards two">${card(A,false)}${card(B,false)}</div><p class="mute" style="font-size:13px;margin:0">Click a tile to change the second state (dashed outline).</p></div>`;
+  $('sA').onchange=e=>{A=e.target.value;drawTiles();drawDetail()}; $('sB').onchange=e=>{B=e.target.value;drawTiles();drawDetail()};
+}
+function setA(k){A=k;drawTiles();drawDetail()}
+tilesEl.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;if(cmp){if(t.dataset.k!==A)B=t.dataset.k}else A=t.dataset.k;drawTiles();drawDetail()});
+const tip=$('tip'), mw=$('mapwrap');
+tilesEl.addEventListener('mousemove',e=>{const t=e.target.closest('.tile');if(!t){tip.classList.remove('on');return}const k=t.dataset.k,d=S[k];
+  tip.innerHTML=`<b>${esc(NAMES[k])}</b> · ${money(d[2])} excess · ${(d[2]/d[4]*100).toFixed(1)}% of spending`;
+  const r=mw.getBoundingClientRect(), w=tip.offsetWidth; let x=e.clientX-r.left+14; if(x+w>r.width)x=e.clientX-r.left-w-14; tip.style.left=Math.max(0,x)+'px'; tip.style.top=(e.clientY-r.top+14)+'px'; tip.classList.add('on')});
+tilesEl.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+const setMode=m=>{mode=m;$('mDol').setAttribute('aria-pressed',m==='dol');$('mPct').setAttribute('aria-pressed',m==='pct');drawTiles()};
+$('mDol').onclick=()=>setMode('dol'); $('mPct').onclick=()=>setMode('pct');
+const setCmp=on=>{cmp=on;if(cmp&&B===A)B=A==='CA'?'NY':'CA';$('cmpBtn').setAttribute('aria-pressed',on);$('cmpBtn').textContent=on?'Done comparing':'Compare two states';$('cmpBtn').classList.toggle('pri',on);drawTiles();drawDetail()};
+$('cmpBtn').onclick=()=>setCmp(!cmp);
+$('names').innerHTML=KEYS.map(k=>`<option value="${esc(NAMES[k])}">`).join('');
+$('searchF').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim().toLowerCase();if(!q)return;
+  const k=KEYS.find(k=>k.toLowerCase()===q||NAMES[k].toLowerCase()===q)||KEYS.find(k=>NAMES[k].toLowerCase().startsWith(q));
+  if(k){$('qMsg').textContent='';setA(k)}else $('qMsg').textContent='No state matches that.'});
+$('q').addEventListener('change',()=>$('searchF').requestSubmit());
+
+// ---------- review ----------
+const sl=$('slider'), svg=$('curve'); let est='both', drawAnim=false;
+function drawCurve(){
+  const W=svg.clientWidth,H=svg.clientHeight; if(!W)return; const c=CURVE[+sl.value];
+  const m={l:W<520?36:48,r:14,t:16,b:30}, x=p=>m.l+(W-m.l-m.r)*p/100, y=v=>H-m.b-(H-m.t-m.b)*v/60;
+  const line=j=>CURVE.map((p,k)=>`${k?'L':'M'}${x(p[0]).toFixed(1)},${y(p[j]).toFixed(1)}`).join('');
+  const area=j=>line(j)+`L${x(100)},${y(0)}L${x(1)},${y(0)}Z`;
+  const cls=drawAnim&&!RM?' class="draw"':''; drawAnim=false;
+  const grid=[0,20,40,60].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".65">$${v}B</text>`).join('');
+  const xt=(W<520?[1,50,100]:[1,25,50,75,100]).map(p=>`<text x="${x(p)}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">${p}%</text>`).join('');
+  const showU=est!=='cons', showC=est!=='up';
+  svg.innerHTML=grid+xt+
+   (showU?`<path d="${area(1)}" fill="var(--b5)" opacity=".07"/><path${cls} pathLength="1" d="${line(1)}" fill="none" stroke="var(--b5)" stroke-width="2.5"/>`:'')+
+   (showC?`<path${cls} pathLength="1" d="${line(2)}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>`:'')+
+   `<line x1="${x(c[0])}" x2="${x(c[0])}" y1="${m.t}" y2="${H-m.b}" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/>`+
+   (showU?`<circle cx="${x(c[0])}" cy="${y(c[1])}" r="6" fill="var(--b5)" stroke="var(--bg)" stroke-width="2"/>`:'')+
+   (showC?`<circle cx="${x(c[0])}" cy="${y(c[2])}" r="6" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>`:'');
+  svg.style.color='var(--ink)';
+}
+function upd(){
+  const c=CURVE[+sl.value], n=Math.round(FLAGGED*c[0]/100), per=v=>`$${(v*1e3/n).toFixed(1)}M`;
+  $('pTxt').textContent=c[0]+'%';
+  $('nTxt').textContent=est==='both'?`$${c[2].toFixed(1)}–${c[1].toFixed(1)}B`:est==='up'?`$${c[1].toFixed(1)}B`:`$${c[2].toFixed(1)}B`;
+  const share=est==='cons'?Math.round(c[2]/34.35*100):Math.round(c[1]/UP*100);
+  $('sTxt').textContent=`About ${n.toLocaleString()} prescribers, reaching ${share}% of all ${est==='cons'?'conservative ':''}excess spending.`;
+  $('perTxt').textContent=est==='both'?`${per(c[2])}–${per(c[1]).slice(1)}`:per(est==='up'?c[1]:c[2]);
+  $('kUp').style.display=est==='cons'?'none':''; $('kCons').style.display=est==='up'?'none':'';
+  drawCurve();
+}
+sl.addEventListener('input',upd);
+document.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>{est=b.dataset.est;document.querySelectorAll('[data-est]').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+const ro=new ResizeObserver(drawCurve); ro.observe(svg);
+
+// ---------- team charts ----------
+const CH=[
+ ['c01_cell144','Q1 · Cost by specialty','Endocrinology costs the most per claim; cardiology grew fastest','Endocrinology peaked at $521 per claim in 2023 ($443 in 2024). Cardiology rose 24.8% from 2022 to 2024. Family and general practice stay below $85.','findings',1389,690],
+ ['c02_cell149','Q2 · Brand vs. generic','Brand-name spending climbed while generic spending fell','Brand spending rose from $148.9B to $201.4B (2022–2024) while generic spending fell to $27.0B. In 2024 brand-name drugs were 15% of claims but 88% of spending. Covers the ~53–55% of records with complete brand and generic measures.','findings',1185,487],
+ ['c03_cell153','Q3 · Same drug, different cost','The same drug costs similar amounts for most prescribers, with extreme outliers','For the six highest-volume drugs, the middle 50% of prescribers sit within about 1.6–1.8× of each other, and medians fell in 2024. But outliers stand out: levothyroxine reached $1,271 per fill against a $4.27 median.','findings',1490,900],
+ ['c04_cell158','Q4 · Rural vs. urban (averages)','Rural prescribers cost less per claim in every primary-care specialty','Overall $116 rural vs. $179 urban per claim (35% lower), partly from specialty mix. Within specialties: Family Practice 5% lower, Internal Medicine 14%, nurse practitioners and physician assistants 31%.','findings',1023,614],
+ ['c05_cell160','Q4 · Rural vs. urban (distribution)','The rural–urban gap lives at the high-cost end','Typical (median) prescribers differ by only 3–6%, and rural physician assistants are about 20% higher. At the 90th percentile, rural costs are 32–44% lower in Internal Medicine, nurse practitioners and physician assistants.','findings',1005,630],
+ ['c06_cell168','Q5 · Low-income patients and generics','Primary-care prescribers with more low-income patients prescribe fewer generics','Overall generic rates are flat at 84–87%. Within primary care, prescribers with mostly dual-eligible patients write 4–5 fewer generics per 100 prescriptions; nurse practitioners go the other way (+1.0). An association, with 65% of prescriber-years excluded for suppression or low volume.','findings',990,544],
+ ['c11_cell285','Q6 · Peer-adjusted costs','A small group of prescribers costs many times what peers do','The median prescriber is at 0.86× expected cost (2024 costs fell versus the 2022–23 training years). The 90th, 95th and 99th percentiles reach 3.1×, 5.5× and 20.3× expected.','findings',1191,551],
+ ['c12_cell288','Q6 · Provider shortages','High-cost rates rise with shortage severity in raw numbers','From 8.60% in counties with no shortage designation to 10.36% at scores of 18+ (primary care: 8.23% to 10.62%). These are raw rates, not adjusted for rural status, patient mix or volume.','findings',1191,501],
+ ['c09_cell276','Clusters · Profiles','Four prescriber types, separated mostly by volume and drug mix','Clustering finds high-volume, high dual-eligible, typical and low-volume groups. Each cell shows how far the group sits from its specialty average.','review',860,446],
+ ['c10_cell276','Clusters · High-cost rate','Low-volume prescribers are flagged over 5× as often as high-volume ones','About 17% of the low-volume, narrow-drug-mix cluster is flagged, against about 3% of the high-volume cluster. Shortage scores are similar across all four clusters.','review',1186,446],
+ ['c07_cell247','Model check · Shortage features','Adding shortage data barely improves prediction','Adding HPSA shortage features raises PR-AUC by at most 0.002, smaller than the variation across folds.','method',1186,458],
+ ['c08_cell256','Model check · What predicts a flag','Prescribing volume is by far the strongest predictor','One standard deviation more (log) claims means 31% lower odds of a flag (odds ratio 0.69), and volume carries about 65% of the gradient-boosted trees\' importance.','method',1186,444],
+ ['c14_cell303','Success criterion 4 · Where to focus','Nurse practitioners make up 10 of the top 15 groups for excess spending','The $55.0B of excess is spread over 2,058 specialty–state groups; the top 15 hold 23%. New York nurse practitioners lead at $1.7B.','map',999,706],
+ ['c15_cell308','Success criterion 5 · Savings','Bringing high-cost prescribers in line could save $34.3B–$55.0B a year','Down to the peer top-10% cutoff saves $34.3B (12.2% of spending); down to expected cost saves $55.0B (19.6%). Nurse practitioners, physician assistants and internal medicine lead.','review',980,689],
+ ['c16_cell315','Success criterion 5 · Generics','Switching to generics would save far less: $1.3B–$8.3B','88.8% of 2024 brand spending ($176.2B) was on drugs with no comparable generic, so generic substitution is a much smaller lever than bringing high-cost prescribers in line.','review',1001,740]
+];
+const BY={c01_cell144:'Linh Le',c11_cell285:'Linh Le',c12_cell288:'Linh Le',c04_cell158:'Stephanie Chen',c05_cell160:'Stephanie Chen',c09_cell276:'Anna Wei',c10_cell276:'Anna Wei',c14_cell303:'Alex Shah',c15_cell308:'Alex Shah'};
+const by=c=>BY[c[0]]?` · Chart by ${BY[c[0]]}`:'';
+const ORDER=['c01_cell144','c02_cell149','c03_cell153','c04_cell158','c05_cell160','c06_cell168','c07_cell247','c08_cell256','c09_cell276','c10_cell276','c11_cell285','c12_cell288','c14_cell303','c15_cell308','c16_cell315'];
+const GAL=ORDER.map(f=>CH.find(c=>c[0]===f));
+const src=c=>`charts/${c[0]}.png`;
+document.querySelectorAll('[data-figs]').forEach(box=>{
+  box.innerHTML=CH.filter(c=>c[4]===box.dataset.figs).map(c=>`<figure class="fx" id="f-${c[0]}"><button class="im" data-open="${c[0]}" aria-label="Enlarge: ${esc(c[2])}"><img src="${src(c)}" width="${c[5]}" height="${c[6]}" loading="lazy" alt="${esc(c[2])}"></button><figcaption><div class="tag">${esc(c[1]+by(c))}</div><h3>${esc(c[2])}</h3><p>${esc(c[3])}</p></figcaption></figure>`).join('');
+});
+$('gal').innerHTML=GAL.map((c,i)=>`<button data-open="${c[0]}" style="--d:${i*35}ms"><div class="th"><img src="${src(c)}" loading="lazy" alt=""></div><span class="tag">${i+1} · ${esc(c[1])}</span>${BY[c[0]]?`<span class="mute" style="font-size:13px">Chart by ${esc(BY[c[0]])}</span>`:""}<b>${esc(c[2])}</b></button>`).join('');
+let lbI=0; const lb=$('lb');
+function lbShow(i){lbI=(i+GAL.length)%GAL.length;const c=GAL[lbI];$('lbI').src=src(c);$('lbI').alt=c[2];$('lbN').textContent=`${lbI+1} of ${GAL.length} · ${c[1]}${by(c)}`;$('lbT').textContent=c[2];$('lbD').textContent=c[3]}
+let lbFrom=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;lbFrom=b;lbShow(ORDER.indexOf(b.dataset.open));lb.classList.add('on');$('lbC').focus()});
+const lbClose=()=>{lb.classList.remove('on');lbFrom&&lbFrom.focus()};
+$('lbC').onclick=lbClose;$('lbP').onclick=()=>lbShow(lbI-1);$('lbX').onclick=()=>lbShow(lbI+1);
+lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('stage'))lbClose()});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;e.stopImmediatePropagation();if(e.key==='Escape')lbClose();else if(e.key==='ArrowRight')lbShow(lbI+1);else if(e.key==='ArrowLeft')lbShow(lbI-1)},true);
+
+// ---------- router ----------
+function show(p){
+  if(!PAGES.includes(p))p='overview';
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.dataset.page===p));
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(p==='overview')countUp();
+  if(p==='map'){intro=true;drawTiles();drawDetail()}
+  if(p==='review'){drawAnim=true;upd()}
+  window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+}
+const route=()=>{const h=location.hash.slice(1);if(h==='code'){show('method');setTimeout(()=>$('code').scrollIntoView({behavior:RM?'auto':'smooth'}),450)}else show(h)};
+addEventListener('hashchange',route);
+const go=p=>{if(location.hash==='#'+p)show(p);else location.hash=p};
+
+// ---------- tour ----------
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+let tourI=-1, tourToken=0;
+async function glideSlider(to){const tk=tourToken;for(let v=0;v<=to;v++){if(tk!==tourToken)return;sl.value=v;upd();await wait(260)}}
+const STEPS=[
+ {t:'Part D spent $280.7B through the prescribers we studied. Brand-name drugs are 15% of claims but 88% of the money.',run:()=>{counted=false;go('overview')}},
+ {t:'We flagged 108,554 prescribers who cost far more than peers in the same specialty and state: $34–55B a year above expected.',run:()=>go('overview')},
+ {t:'Every state has them. The darkest tiles, California, New York, Florida and Texas, hold the most dollars.',run:()=>{setCmp(false);setMode('dol');go('map')}},
+ {t:'New York: $4.9B above expected. Nurse practitioners lead with $1.7B.',run:async()=>{if(location.hash!=='#map')go('map');await wait(500);setA('NY')}},
+ {t:'New York has 27% fewer prescribers than California, but only 13% less excess spending.',run:()=>{if(location.hash!=='#map')go('map');A='NY';B='CA';setCmp(true)}},
+ {t:'Who to review first? Rank flagged prescribers by excess…',run:()=>{est='both';document.querySelectorAll('[data-est]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.est==='both'));sl.value=0;go('review')}},
+ {t:'…the top 10%, about 10,900 people, reach $24–33B: 60% of all excess.',run:async()=>{if(location.hash!=='#review'){sl.value=0;go('review')}await wait(400);glideSlider(3)}},
+ {t:'Low-volume prescribers are flagged 17% of the time, over 5× the rate of high-volume prescribers.',run:async()=>{go('review');await wait(700);$('f-c10_cell276').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}},
+ {t:'Recommendation: start peer reviews with the highest-excess prescribers and groups. Thanks!',run:()=>go('overview')}
+];
+const tourEl=$('tour');
+function tourStep(i){
+  tourToken++; tourI=Math.max(0,Math.min(STEPS.length-1,i));
+  $('tCount').textContent=`Step ${tourI+1} of ${STEPS.length} · use ← → keys`;
+  $('tText').textContent=STEPS[tourI].t; $('tBar').style.width=((tourI+1)/STEPS.length*100)+'%';
+  $('tNext').textContent=tourI===STEPS.length-1?'Finish':'Next'; $('tBack').disabled=tourI===0;
+  STEPS[tourI].run();
+}
+function startTour(){tourEl.classList.add('on');tourEl.setAttribute('aria-hidden','false');tourStep(0);$('tNext').focus()}
+function endTour(){tourToken++;tourI=-1;tourEl.classList.remove('on');tourEl.setAttribute('aria-hidden','true');setCmp(false)}
+$('tourBtn').onclick=startTour; document.querySelectorAll('[data-tour]').forEach(b=>b.onclick=startTour);
+$('tNext').onclick=()=>tourI===STEPS.length-1?endTour():tourStep(tourI+1);
+$('tBack').onclick=()=>tourStep(tourI-1); $('tExit').onclick=endTour;
+addEventListener('keydown',e=>{if(tourI<0||e.target.matches('input,select'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();$('tNext').click()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();if(tourI>0)tourStep(tourI-1)}
+  else if(e.key==='Escape')endTour()});
+
+route();
+}
+</script>
+</body>
+</html>
