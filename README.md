@@ -1,6 +1,7 @@
 # Paying More for Similar Drugs: Medicare Part D
 
 **QST843 Big Data for Business Analytics · Fall 2026 · Team 6**
+
 Linh Le (PM), Anna Wei, Zexuan Wang, Stephanie (Yu-Chien) Chen, Kefei Zhang, Alexander Shah
 
 **Project website:** https://annaweii.github.io/qst843-fall26-team06/
